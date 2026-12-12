@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<title>Comparador de casament · Tardor 2027</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#faf7f2;--fg:#2b2a26;--mut:#7a7466;--card:#fff;--line:#e3ddd0;--acc:#6f7a45;--good:#d9ebcc;--bad:#f6dad3;--hdr:#efe9db;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1c19;--fg:#ece8df;--mut:#a39d8d;--card:#27261f;--line:#3a382f;--acc:#a7b36f;--good:#2e4026;--bad:#4a2d27;--hdr:#2f2d25}}
+:root[data-theme="dark"]{--bg:#1d1c19;--fg:#ece8df;--mut:#a39d8d;--card:#27261f;--line:#3a382f;--acc:#a7b36f;--good:#2e4026;--bad:#4a2d27;--hdr:#2f2d25}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px}
+h1{font:600 22px Georgia,serif;margin:0 0 2px}
+.sub{color:var(--mut);margin:0 0 14px;font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.tabs button{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:7px 14px;border-radius:20px;cursor:pointer;font:inherit}
+.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:6px 12px;border-radius:8px;cursor:pointer;font:inherit}
+.btn.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn.arm,button.arm{background:var(--bad)!important;color:var(--fg)!important}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:4px 6px;vertical-align:top;text-align:left}
+th{background:var(--hdr);position:sticky;top:0}
+td.lab,th.lab{min-width:230px;position:sticky;left:0;background:var(--card);z-index:1}
+th.lab{background:var(--hdr)}
+col.v{min-width:240px}
+tr.grp td{background:var(--hdr);font-weight:600;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+input,textarea,select{width:100%;font:inherit;color:var(--fg);background:transparent;border:1px solid transparent;border-radius:6px;padding:4px 6px}
+input:hover,textarea:hover{border-color:var(--line)}
+input:focus,textarea:focus{outline:2px solid var(--acc);background:var(--card)}
+textarea{resize:vertical;min-height:2.6em}
+input[type=number]{-moz-appearance:textfield;text-align:right}
+input[type=number]::-webkit-inner-spin-button{display:none}
+.vh{display:flex;gap:4px;align-items:center}
+.vn{font-weight:600;font-size:16px}
+.vh button,.lab button{border:0;background:transparent;color:var(--mut);cursor:pointer;font-size:17px;padding:2px 5px;border-radius:6px}
+.lab{display:table-cell}
+.lab .vh input{flex:1;width:auto;min-width:0}
+th.fav{box-shadow:inset 0 3px 0 #c0506a}
+th.fav .vh button:first-of-type{color:#c0506a}
+.good{background:var(--good)}
+.bad{background:var(--bad)}
+tr.tot td{font-weight:600;font-size:16px;text-align:right}
+tr.tot td.lab{text-align:left}
+.add{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}
+.add input,.add select{width:auto;border:1px solid var(--line);background:var(--card)}
+.note{color:var(--mut);font-size:12.5px;margin-top:8px}
+.msg{color:var(--acc);font-size:13px}
+.tt{text-align:right;font-weight:600;white-space:nowrap}tr.ex td{background:var(--bg)}
+td.c input{min-width:70px}
+@media(max-width:600px){td.lab,th.lab{min-width:200px}col.v{min-width:210px}}
+</style>
+</head>
+<body>
+<h1>Casament · Tardor 2027</h1>
+<p class="sub">Compara finques i càterings. Tot és editable; els canvis es guarden en aquest navegador.</p>
+<div class="bar">
+  <div class="tabs"><button id="tv" class="on">Finques</button> <button id="tk">Càterings</button></div>
+  <span style="flex:1"></span>
+  <span class="msg" id="msg"></span>
+  <button class="btn p" id="exp">Exporta a Excel</button>
+  <button class="btn" id="reset">Restableix dades</button>
+</div>
+
+<div id="pv">
+  <div class="wrap"><table id="v"></table></div>
+  <div class="add">
+    <button class="btn" id="addv">+ Afegeix finca</button>
+    <input id="nl" placeholder="Nova fila (ex. Música en directe)">
+    <select id="nt"><option value="eur">Preu € (suma al total)</option><option value="txt">Text</option><option value="score">Valoració 1–5</option></select>
+    <button class="btn" id="addr">+ Afegeix fila</button>
+  </div>
+  <p class="note">Els totals sumen només les partides omplertes de tipus preu (en verd el més barat, en vermell el més car). Amb el + de cada fila n’insereixes una de nova a sota (amb el tipus triat aquí) i el botó €/Aa/★ en canvia el tipus. Cal Gitanet queda en blanc fins que hi hagi notes. Preus de La Baumeta: dossier 2025 (cal confirmar el 2027).</p>
+</div>
+
+<div id="pk" hidden>
+  <div class="add" style="margin-top:0"><b>Convidats:</b> adults <input type="number" data-g="a" id="ga" style="width:80px"> nens <input type="number" data-g="k" id="gk" style="width:70px"> staff <input type="number" data-g="s" id="gs" style="width:70px"></div>
+  <div class="wrap"><table id="k"></table></div>
+  <div class="add"><button class="btn" id="addk">+ Afegeix càtering</button></div>
+  <p class="note">Total = adults × preu + nens × preu + staff × preu + les partides addicionals. Amb el + insereixes un càtering a sota i amb €+ hi afegeixes una partida que suma al total. En verd el total més baix amb IVA i en vermell el més car. Compte: cada fila és un menú diferent i no tots inclouen el mateix (barra, DJ, lloguer).</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SEED={
+ ver:2,
+ g:{a:94,k:8,s:2},
+ v:[{n:'La Baumeta',f:false},{n:'Cal Segudet',f:false},{n:'Cal Gitanet',f:false}],
+ r:[
+  {g:'Preu (sense IVA)',l:'Lloguer / pack base',t:'eur',c:[3000,3800,'']},
+  {g:'Preu (sense IVA)',l:'Carpa',t:'eur',c:[0,600,'']},
+  {g:'Preu (sense IVA)',l:'Foodtruck (remolc de cavalls)',t:'eur',c:[350,'','']},
+  {g:'Preu (sense IVA)',l:'Allotjament extra',t:'eur',c:[0,'','']},
+  {g:'Preu (sense IVA)',l:'Coordinació del dia',t:'eur',c:['',700,'']},
+  {g:'Preu (sense IVA)',l:'Altres',t:'eur',c:['','','']},
+  {g:'Preu (sense IVA)',l:'IVA (%)',t:'pct',id:'iva',c:[21,10,'']},
+  {g:'Condicions',l:'Què inclou',t:'txt',c:['Pack 1: celebració, 1 nit per a 8 persones, cobert 170 m², il·luminació exterior, assessorament de proveïdors. Pack 2 (4.300 €): 2 nits, bancs de cerimònia i foodtruck.','Casa tota la setmana, habitacions segons dossier (segona nit al 40%).','']},
+  {g:'Condicions',l:'Càtering',t:'txt',c:['No consta al dossier: preguntar.','Lliure, sense exclusivitat. Les Alzines hi treballen molt.','']},
+  {g:'Condicions',l:'Barra de nit',t:'txt',c:['No consta.','Exclusiva: Gintònic.cat, 3 h a 21 €/pers., +6 €/pers. per hora extra. Còctels inclosos.','']},
+  {g:'Condicions',l:'So i música',t:'txt',c:['Hora extra de ball 200 €. DJ i so només al pack top.','Exclusiu, DJ inclòs. Altaveus amagats entre els arbres. Un amic pot punxar una estona.','']},
+  {g:'Condicions',l:'Foto i imatge',t:'txt',c:['','Il·luminació exclusiva. Foto no exclusiva.','']},
+  {g:'Condicions',l:'Hora límit',t:'txt',c:['','3 h de la matinada','']},
+  {g:'Condicions',l:'Dates octubre 2027',t:'txt',c:['Per consultar.','Lliures: 2 o 9 i 30. No: 16 i 23.','']},
+  {g:'Condicions',l:'Espai i capacitat',t:'txt',c:['Cobert de 150 m² per a 150 pax (170 m² als packs: confirmar). Carpa beduïna 2.100 €.','Carpa 600 €. Pla B: carpa més petita a la gespa (confirmar dimarts o dimecres abans).','']},
+  {g:'Condicions',l:'Contacte',t:'txt',c:['Iñaki · 620 688 728 · info@labaumeta.com','Guillem','']},
+  {g:'Valoració',l:'Valoració nostra (1–5)',t:'score',c:['','','']},
+  {g:'Valoració',l:'Punts forts',t:'txt',c:['','','']},
+  {g:'Valoració',l:'Dubtes',t:'txt',c:['Preus del 2025; falten càtering, so, hora límit i dates.','Coordinació obligatòria; barra i so exclusius.','']}
+ ],
+ k:[
+  {n:'Les Alzines · Còctel + estacions',a:143,k:65,s:65,i:10,inc:'12 aperitius, 5 estacions, open bar a l’aperitiu, pastisseria, celler de vins i cava, 3 h de barra lliure (licoreria premium i mojitos). Servei de 7 h.',note:'Guillem i Sergi. Taules i cadires bàsiques, un parell d’extres. Preus 2027 per a un mínim de 90 persones. No inclou lloguer, so, coordinació, desplaçament ni cànon de cuina. Hora extra de barra 10 €/pers. (4a 8 €, 5a 6 €). Reserva 2.500 € IVA inclòs. A Cal Segudet la barra de nit és exclusiva: caldria treure-la del preu.',f:false},
+  {n:'Les Alzines · Menú 1',a:150,k:65,s:65,i:10,inc:'10 aperitius, 4 estacions, plat principal, postres, celler, cafè i 3 h de barra lliure. Servei de 8 h.',note:'Condicions a la fila del còctel.',f:false},
+  {n:'Les Alzines · Menú 2',a:163,k:65,s:65,i:10,inc:'Com el menú 1, amb entrant. Servei de 8 h.',note:'Condicions a la fila del còctel.',f:false},
+  {n:'Les Alzines · Menú 3',a:200,k:65,s:65,i:10,inc:'12 aperitius, entrant i plat principal prèmium, celler prèmium, 3 h de barra lliure i ressopó de paninis. Servei de 8 h.',note:'Condicions a la fila del còctel.',f:false},
+  {n:'Ospi (Les Quingles) · Moonlight',a:164,k:70,s:70,i:10,inc:'Estacions, aperitiu, prepostre i pastís. Inclou DJ, 2 h de barra lliure, decoració, responsable d’organització, cerimònia (mobiliari i muntatge), photocall amb lletres, candy bar, suite i proves de menú (6 persones).',note:'Òscar. Proposta lligada a Les Quingles (Calders): lloguer de la finca no inclòs (2.900 €), SGAE 500 €, 3a hora de barra 400 €. L’arxiu es diu 2028: confirmar preus del 2027. Contacte 649 99 38 39.',f:false},
+  {n:'Ospi (Les Quingles) · Sunrise',a:168,k:70,s:70,i:10,inc:'Com Moonlight, amb plat principal a escollir (suplements de 3 a 6 €).',note:'Condicions a la fila Moonlight.',f:false},
+  {n:'Ospi (Les Quingles) · Sunset',a:172,k:70,s:70,i:10,inc:'Com Moonlight, amb primer i segon plat a escollir (suplements).',note:'Condicions a la fila Moonlight.',f:false},
+  {n:'To+',a:'',k:'',s:'',i:10,inc:'',note:'Guanyador de MasterChef',f:false},
+  {n:'Quins ous',a:'',k:'',s:'',i:10,inc:'',note:'Oriol, de les Preses',f:false},
+  {n:'Les Magnolies',a:'',k:'',s:'',i:10,inc:'',note:'Estrella Michelin. Molt recomanat per la finca.',f:false}
+ ]};
+const KEY='cmp-casament-1';
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.v)S=JSON.parse(JSON.stringify(SEED));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const eur=n=>n==null?'—':n.toLocaleString('ca-ES',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+const has=x=>x!==''&&x!=null;
+if(!S.ver||S.ver<2){const nr=SEED.k.filter(x=>/^(Les Alzines|Ospi)/.test(x.n)).map(x=>({...x}));
+ S.k=[...nr,...S.k.filter(x=>!(['Alzines','Ospi'].includes(x.n)&&!has(x.a)))];S.ver=2;save()}
+const norm=()=>{S.g=S.g||{a:94,k:8,s:2};S.k.forEach(x=>{x.x=x.x||[]})};norm();
+
+function totals(){
+ const iv=S.r.find(r=>r.id==='iva');
+ return S.v.map((_,v)=>{let s=0,n=0;S.r.forEach(r=>{if(r.t==='eur'&&has(r.c[v])){s+=+r.c[v];n++}});
+  const i=iv&&has(iv.c[v])?+iv.c[v]:null;
+  return{a:n?s:null,b:n&&i!==null?s*(1+i/100):null}});
+}
+function renderV(){
+ const n=S.v.length;
+ let h='<colgroup><col>'+S.v.map(()=>'<col class="v">').join('')+'</colgroup><thead><tr><th class="lab"></th>';
+ S.v.forEach((x,i)=>h+=`<th class="${x.f?'fav':''}"><div class="vh"><input class="vn" data-vi="${i}" value="${esc(x.n)}"><button data-fav="${i}" title="Favorita">${x.f?'♥':'♡'}</button><button data-delv="${i}" title="Elimina">×</button></div></th>`);
+ h+='</tr></thead><tbody>';let g='';
+ S.r.forEach((r,ri)=>{
+  if(r.g!==g){g=r.g;h+=`<tr class="grp"><td colspan="${n+1}">${esc(g)}</td></tr>`}
+  const ty={txt:'Aa',eur:'€',score:'★',pct:'%'}[r.t];h+=`<tr><td class="lab"><div class="vh"><input data-rl="${ri}" value="${esc(r.l)}">${r.t==='pct'?'':`<button data-ty="${ri}" title="Canvia el tipus (text, preu, valoració)">${ty}</button>`}<button data-insr="${ri}" title="Insereix fila a sota">+</button><button data-delr="${ri}" title="Elimina fila">×</button></div></td>`;
+  S.v.forEach((_,v)=>{const val=r.c[v]??'';
+   h+='<td class="c">'+(r.t==='txt'?`<textarea data-c="${ri},${v}" rows="3">${esc(val)}</textarea>`:`<input type="number" step="any" ${r.t==='score'?'min="1" max="5"':''} data-c="${ri},${v}" value="${esc(val)}">`)+'</td>'});
+  h+='</tr>';
+ });
+ h+=`<tr class="grp"><td colspan="${n+1}">Totals estimats</td></tr><tr class="tot"><td class="lab">Total sense IVA</td>${S.v.map((_,v)=>`<td id="ta${v}"></td>`).join('')}</tr><tr class="tot"><td class="lab">Total amb IVA</td>${S.v.map((_,v)=>`<td id="tb${v}"></td>`).join('')}</tr></tbody>`;
+ $('v').innerHTML=h;document.querySelectorAll('#v textarea').forEach(fit);mark();
+}
+function renderK(){
+ let h='<thead><tr><th style="min-width:150px">Càtering</th><th>€ adult</th><th>€ nen</th><th>€ staff</th><th>IVA %</th><th>Total sense IVA</th><th>Total amb IVA</th><th style="min-width:200px">Què inclou</th><th style="min-width:200px">Notes</th><th></th></tr></thead><tbody>';
+ S.k.forEach((x,i)=>{
+  const num=f=>`<td class="c"><input type="number" step="any" data-k="${i},${f}" value="${esc(x[f])}" style="min-width:70px"></td>`;
+  h+=`<tr><td><div class="vh"><input class="vn" data-k="${i},n" value="${esc(x.n)}"></div></td>${num('a')}${num('k')}${num('s')}${num('i')}<td class="tt" id="ka${i}"></td><td class="tt" id="kb${i}"></td><td><textarea data-k="${i},inc" rows="2">${esc(x.inc)}</textarea></td><td><textarea data-k="${i},note" rows="2">${esc(x.note)}</textarea></td><td style="white-space:nowrap"><button class="btn" style="border:0" data-favk="${i}" title="Favorit">${x.f?'♥':'♡'}</button><button class="btn" style="border:0" data-delk="${i}" title="Elimina">×</button><button class="btn" style="border:0" data-insk="${i}" title="Insereix càtering a sota">+</button><button class="btn" style="border:0" data-addx="${i}" title="Afegeix partida que suma al total">€+</button></td></tr>${(x.x||[]).map((e,j)=>`<tr class="ex"><td colspan="5" style="text-align:right"><input data-x="${i},${j},c" value="${esc(e.c)}" placeholder="Partida addicional (ex. suplement d’entrant)" style="text-align:right"></td><td class="c"><input type="number" step="any" data-x="${i},${j},v" value="${esc(e.v)}"></td><td></td><td colspan="2"></td><td><button class="btn" style="border:0" data-delx="${i},${j}" title="Elimina">×</button></td></tr>`).join('')}`});
+ $('k').innerHTML=h+'</tbody>';$('ga').value=S.g.a;$('gk').value=S.g.k;$('gs').value=S.g.s;document.querySelectorAll('#k textarea').forEach(fit);markK();
+}
+function fit(t){t.style.height='auto';t.style.height=Math.max(t.scrollHeight+2,48)+'px'}
+function hl(cells,vals,mode){
+ cells.forEach(c=>c&&c.classList.remove('good','bad'));
+ const ix=vals.map((v,i)=>has(v)?i:-1).filter(i=>i>=0);if(ix.length<2)return;
+ const nums=ix.map(i=>+vals[i]),lo=Math.min(...nums),hi=Math.max(...nums);if(lo===hi)return;
+ ix.forEach(i=>{const v=+vals[i];
+  if(mode==='eur'){if(v===lo)cells[i].classList.add('good');if(v===hi)cells[i].classList.add('bad')}
+  else if(v===hi)cells[i].classList.add('good')});
+}
+function mark(){
+ S.r.forEach((r,ri)=>{if(r.t==='eur'||r.t==='score'){
+  const cells=S.v.map((_,v)=>{const e=document.querySelector(`#v [data-c="${ri},${v}"]`);return e&&e.parentElement});
+  hl(cells,r.c.slice(0,S.v.length),r.t)}});
+ const T=totals();
+ T.forEach((t,v)=>{$('ta'+v).textContent=eur(t.a);$('tb'+v).textContent=eur(t.b)});
+ hl(T.map((_,v)=>$('ta'+v)),T.map(t=>t.a),'eur');hl(T.map((_,v)=>$('tb'+v)),T.map(t=>t.b),'eur');
+}
+function ktot(x){
+ const n=v=>has(v)?+v:0,g=S.g,ex=x.x||[];
+ const any=has(x.a)||has(x.k)||has(x.s)||ex.some(e=>has(e.v));
+ const t=any?n(x.a)*n(g.a)+n(x.k)*n(g.k)+n(x.s)*n(g.s)+ex.reduce((s,e)=>s+n(e.v),0):null;
+ return{a:t,b:t==null?null:t*(1+n(x.i)/100)};
+}
+function markK(){
+ const T=S.k.map(ktot);
+ T.forEach((t,i)=>{const a=$('ka'+i),b=$('kb'+i);if(a){a.textContent=eur(t.a);b.textContent=eur(t.b)}});
+ hl(T.map((_,i)=>$('kb'+i)),T.map(t=>t.b),'eur');
+}
+document.addEventListener('input',e=>{
+ const d=e.target.dataset,el=e.target;
+ if(d.c){const[r,v]=d.c.split(',').map(Number),row=S.r[r];row.c[v]=row.t==='txt'?el.value:(el.value===''?'':+el.value);mark()}
+ else if(d.vi!==undefined)S.v[+d.vi].n=el.value;
+ else if(d.rl!==undefined)S.r[+d.rl].l=el.value;
+ else if(d.k){const[i,f]=d.k.split(',');S.k[+i][f]=['a','k','s','i'].includes(f)&&el.value!==''?+el.value:el.value;markK()}
+ else if(d.x){const[i,j,f]=d.x.split(',');const e=S.k[+i].x[+j];e[f]=f==='v'&&el.value!==''?+el.value:el.value;markK()}
+ else if(d.g){S.g[d.g]=el.value===''?'':+el.value;markK()}
+ if(el.tagName==='TEXTAREA')fit(el);save();
+});
+function arm(el,fn){
+ if(el.dataset.arm){fn();return}
+ el.dataset.arm=1;el.classList.add('arm');const t=el.textContent;el.textContent='Segur?';
+ setTimeout(()=>{if(el.isConnected){delete el.dataset.arm;el.classList.remove('arm');el.textContent=t}},3000);
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.fav!==undefined){S.v[+d.fav].f=!S.v[+d.fav].f;renderV()}
+ else if(d.favk!==undefined){S.k[+d.favk].f=!S.k[+d.favk].f;renderK()}
+ else if(d.delv!==undefined)arm(b,()=>{const i=+d.delv;S.v.splice(i,1);S.r.forEach(r=>r.c.splice(i,1));save();renderV()});
+ else if(d.delr!==undefined)arm(b,()=>{S.r.splice(+d.delr,1);save();renderV()});
+ else if(d.delk!==undefined)arm(b,()=>{S.k.splice(+d.delk,1);save();renderK()});
+ else if(d.addx!==undefined){S.k[+d.addx].x.push({c:'',v:''});renderK()}
+ else if(d.delx!==undefined){const[i,j]=d.delx.split(',').map(Number);S.k[i].x.splice(j,1);renderK()}
+ else if(d.insk!==undefined){S.k.splice(+d.insk+1,0,{n:'Nou càtering',a:'',k:'',s:'',i:10,inc:'',note:'',f:false,x:[]});renderK()}
+ else if(d.insr!==undefined){const r=S.r[+d.insr];S.r.splice(+d.insr+1,0,{g:r.g,l:$('nl').value.trim()||'Nova fila',t:$('nt').value,c:S.v.map(()=>'')});$('nl').value='';renderV()}
+ else if(d.ty!==undefined){const r=S.r[+d.ty],o=['txt','eur','score'];r.t=o[(o.indexOf(r.t)+1)%3];if(r.t!=='txt')r.c=r.c.map(x=>has(x)&&!isNaN(+x)?+x:'');renderV()}
+ else return;
+ save();
+});
+$('addv').onclick=()=>{S.v.push({n:'Nova finca',f:false});S.r.forEach(r=>r.c.push(''));save();renderV()};
+$('addr').onclick=()=>{const l=$('nl').value.trim();if(!l)return;const t=$('nt').value;
+ S.r.push({g:'Altres',l,t,c:S.v.map(()=>'')});$('nl').value='';save();renderV()};
+$('addk').onclick=()=>{S.k.push({n:'Nou càtering',a:'',k:'',s:'',i:10,inc:'',note:'',f:false,x:[]});save();renderK()};
+$('reset').onclick=function(){arm(this,()=>{S=JSON.parse(JSON.stringify(SEED));norm();save();renderV();renderK();this.dataset.arm='';this.classList.remove('arm');this.textContent='Restableix dades'})};
+function tab(k){$('pv').hidden=k;$('pk').hidden=!k;$('tv').classList.toggle('on',!k);$('tk').classList.toggle('on',k);if(k)renderK()}
+$('tv').onclick=()=>tab(false);$('tk').onclick=()=>tab(true);
+
+const said=t=>{$('msg').textContent=t;setTimeout(()=>$('msg').textContent='',4000)};
+async function exportXlsx(){
+ try{
+  const wb=new ExcelJS.Workbook(),thin={style:'thin',color:{argb:'FFD8D2C4'}},bd={top:thin,bottom:thin,left:thin,right:thin};
+  const hdr=(row)=>row.eachCell(c=>{c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF6F7A45'}};c.alignment={vertical:'middle',wrapText:true};c.border=bd});
+  const ws=wb.addWorksheet('Finques');
+  ws.columns=[{width:30},...S.v.map(()=>({width:42}))];
+  hdr(ws.addRow(['',...S.v.map(x=>(x.f?'♥ ':'')+x.n)]));
+  let g='';
+  S.r.forEach(r=>{
+   if(r.g!==g){g=r.g;const gr=ws.addRow([g]);gr.eachCell(c=>{c.font={bold:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFEFE9DB'}}});ws.mergeCells(gr.number,1,gr.number,S.v.length+1)}
+   const row=ws.addRow([r.l,...S.v.map((_,v)=>{const x=r.c[v];return r.t==='txt'||!has(x)?(x??''):+x})]);
+   row.eachCell((c,i)=>{c.border=bd;c.alignment={vertical:'top',wrapText:true};if(i===1)c.font={bold:true};else if(r.t==='eur')c.numFmt='#,##0 "€"';else if(r.t==='pct')c.numFmt='0"%"'});
+  });
+  const T=totals();
+  [['Total sense IVA','a'],['Total amb IVA','b']].forEach(([l,k])=>{
+   const row=ws.addRow([l,...T.map(t=>t[k]==null?'—':Math.round(t[k]))]);
+   row.eachCell((c,i)=>{c.font={bold:true};c.border=bd;c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFD9EBCC'}};if(i>1){c.numFmt='#,##0 "€"';c.alignment={horizontal:'right'}}});
+  });
+  ws.views=[{state:'frozen',xSplit:1,ySplit:1}];
+  const wk=wb.addWorksheet('Càterings');
+  wk.columns=[{width:30},{width:11},{width:11},{width:11},{width:9},{width:15},{width:15},{width:40},{width:40}];
+  wk.addRow(['Adults, nens i staff',+S.g.a||0,+S.g.k||0,+S.g.s||0]).eachCell(c=>{c.font={bold:true}});
+  hdr(wk.addRow(['Càtering','€ adult','€ nen','€ staff','IVA %','Total sense IVA','Total amb IVA','Què inclou','Notes']));
+  S.k.forEach(x=>{const t=ktot(x),row=wk.addRow([(x.f?'♥ ':'')+x.n,has(x.a)?+x.a:'',has(x.k)?+x.k:'',has(x.s)?+x.s:'',has(x.i)?+x.i:'',t.a==null?'':Math.round(t.a),t.b==null?'':Math.round(t.b),x.inc,(x.note||'')+((x.x||[]).length?((x.note?' · ':'')+'Partides: '+x.x.map(e=>(e.c||'Partida')+' '+(e.v||0)+' €').join(', ')):'')]);
+   row.eachCell((c,i)=>{c.border=bd;c.alignment={vertical:'top',wrapText:true};if(i>=2&&i<=4)c.numFmt='#,##0.00 "€"';if(i===5)c.numFmt='0"%"';if(i===6||i===7)c.numFmt='#,##0 "€"'})});
+  wk.views=[{state:'frozen',ySplit:2}];
+  const buf=await wb.xlsx.writeBuffer();
+  const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='comparador-casament.xlsx';a.click();
+  URL.revokeObjectURL(url);
+ }catch(e){said('No s’ha pogut exportar.')}
+}
+$('exp').onclick=exportXlsx;
+renderV();
+</script>
+</body>
+</html>
